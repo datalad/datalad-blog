@@ -1,0 +1,11 @@
+<div class="cols{{ if eq (.Get "single") "true" }} cols-single{{ end }}">
+{{ .Inner }}
+</div>
+<style>
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; margin: 1rem 0; }
+.cols-single { grid-template-columns: minmax(0, 1fr); }
+.cols > div { min-width: 0; }
+.cols pre, .cols code { font-size: 0.72rem; line-height: 1.4; }
+.cols pre { overflow-x: auto; white-space: pre; }
+@media (max-width: 600px) { .cols { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,4 @@
+<details{{ with .Get "id" }} id="{{ . }}"{{ end }}>
+<summary><strong>{{ .Get "summary" | markdownify }}</strong></summary>
+{{ .Inner }}
+</details>
