@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12">
+  <title>The local sync during datalad save on an adjusted branch</title>
+  <style>
+    .card { fill: #f6f8fa; stroke: #d0d7de; }
+    .head { font-weight: bold; font-size: 13px; fill: #24292f; text-anchor: middle; }
+    .col  { stroke: #d0d7de; stroke-dasharray: 4 4; }
+    .box  { stroke-width: 1.5; rx: 6; }
+    .yours  { fill: #ddf4ff; stroke: #54aeff; }
+    .adjust { fill: #fff8c5; stroke: #d4a72c; }
+    .plain  { fill: #ffffff; stroke: #8c959f; }
+    .label  { fill: #24292f; text-anchor: middle; dominant-baseline: middle; }
+    .small  { font-size: 10.5px; fill: #57606a; }
+    .arrow  { stroke: #cf222e; stroke-width: 2; fill: none; marker-end: url(#tip); }
+    .cross  { stroke: #cf222e; stroke-width: 5; stroke-linecap: round; }
+    .caption { fill: #24292f; font-size: 13.5px; text-anchor: middle; }
+    .anim { animation-duration: 21s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+    /* timeline (21 s): 0-3 before | 3-6.75 replay | 6.75-10.5 master follows |
+       10.5-16.5 re-anchor (cross, move down, new adjusting commit) | 16.5-21 after */
+    @keyframes ghostmove { 0%, 14% { opacity: 0; transform: translate(0, 0) } 15% { opacity: 1; transform: translate(0, 0) }
+                           28.5% { opacity: 1; transform: translate(240px, 50px) } 30.5%, 100% { opacity: 0; transform: translate(240px, 50px) } }
+    @keyframes in1   { 0%, 28.5% { opacity: 0 } 31%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes in2   { 0%, 36% { opacity: 0 } 42%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes crossin { 0%, 50% { opacity: 0 } 54%, 57% { opacity: 1 } 62%, 100% { opacity: 0 } }
+    @keyframes oldout  { 0%, 57% { opacity: 1 } 62%, 97% { opacity: 0 } 100% { opacity: 1 } }
+    @keyframes movedown { 0%, 57% { transform: translate(0, 0) } 64%, 97% { transform: translate(0, 50px) } 100% { transform: translate(0, 0) } }
+    @keyframes subold  { 0%, 57% { opacity: 1 } 61%, 97% { opacity: 0 } 100% { opacity: 1 } }
+    @keyframes subnew  { 0%, 59% { opacity: 0 } 64%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes newadj  { 0%, 64% { opacity: 0 } 70%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar1  { 0%, 14% { opacity: 0 } 16%, 30% { opacity: 1 } 32%, 100% { opacity: 0 } }
+    @keyframes ar2  { 0%, 32% { opacity: 0 } 34%, 48% { opacity: 1 } 50%, 100% { opacity: 0 } }
+    @keyframes ar3  { 0%, 63% { opacity: 0 } 65%, 75% { opacity: 1 } 77%, 100% { opacity: 0 } }
+    @keyframes cap0 { 0%, 13% { opacity: 1 } 15%, 100% { opacity: 0 } }
+    @keyframes cap1 { 0%, 14% { opacity: 0 } 16%, 31% { opacity: 1 } 33%, 100% { opacity: 0 } }
+    @keyframes cap2 { 0%, 32% { opacity: 0 } 34%, 49% { opacity: 1 } 51%, 100% { opacity: 0 } }
+    @keyframes cap3 { 0%, 50% { opacity: 0 } 52%, 77% { opacity: 1 } 79%, 100% { opacity: 0 } }
+    @keyframes cap4 { 0%, 78% { opacity: 0 } 80%, 97% { opacity: 1 } 99%, 100% { opacity: 0 } }
+
+    .ghostmove { animation-name: ghostmove; }
+    .in1 { animation-name: in1; }  .in2 { animation-name: in2; }
+    .crossin { animation-name: crossin; }  .oldout { animation-name: oldout; }
+    .movedown { animation-name: movedown; }
+    .subold { animation-name: subold; }  .subnew { animation-name: subnew; }
+    .newadj { animation-name: newadj; }
+    .ar1 { animation-name: ar1; }  .ar2 { animation-name: ar2; }  .ar3 { animation-name: ar3; }
+    .cap0 { animation-name: cap0; }  .cap1 { animation-name: cap1; }  .cap2 { animation-name: cap2; }
+    .cap3 { animation-name: cap3; }  .cap4 { animation-name: cap4; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim { animation: none; }
+      .ghostmove, .crossin, .oldout, .subold, .ar1, .ar2, .ar3, .cap0, .cap1, .cap2, .cap3 { opacity: 0; }
+      .movedown { transform: translate(0, 50px); }
+    }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2,2 L10,6 L2,10" fill="none" stroke="#cf222e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect class="card" x="0.5" y="0.5" width="719" height="379" rx="10"/>
+
+  <!-- columns -->
+  <text class="head" x="120" y="32">adjusted/master(unlocked)</text>
+  <text class="head" x="360" y="32">basis</text>
+  <text class="head" x="600" y="32">master</text>
+  <line class="col" x1="240" y1="20" x2="240" y2="320"/>
+  <line class="col" x1="480" y1="20" x2="480" y2="320"/>
+
+  <!-- shared history: add file, edit file -->
+  <g>
+    <rect class="box plain" x="20" y="270" width="200" height="36"/><text class="label" x="120" y="288">add file</text>
+    <rect class="box plain" x="260" y="270" width="200" height="36"/><text class="label" x="360" y="288">add file</text>
+    <rect class="box plain" x="500" y="270" width="200" height="36"/><text class="label" x="600" y="288">add file</text>
+    <rect class="box plain" x="20" y="220" width="200" height="36"/><text class="label" x="120" y="238">edit file</text>
+    <rect class="box plain" x="260" y="220" width="200" height="36"/><text class="label" x="360" y="238">edit file</text>
+    <rect class="box plain" x="500" y="220" width="200" height="36"/><text class="label" x="600" y="238">edit file</text>
+  </g>
+
+  <!-- old adjusting commit, crossed out and discarded in step 4 -->
+  <g class="anim oldout">
+    <rect class="box adjust" x="20" y="170" width="200" height="36"/><text class="label" x="120" y="188">git-annex adjusted branch</text>
+  </g>
+  <g class="anim crossin">
+    <line class="cross" x1="35" y1="173" x2="205" y2="203"/>
+    <line class="cross" x1="35" y1="203" x2="205" y2="173"/>
+  </g>
+
+  <!-- your commit on the adjusted branch; moves down in step 4, now as basis's copy -->
+  <g class="anim movedown">
+    <rect class="box yours" x="20" y="120" width="200" height="36"/><text class="label" x="120" y="133">edit file again</text>
+    <text class="anim subold label small" x="120" y="147">your commit: pointer</text>
+    <text class="anim subnew label small" x="120" y="147">copy from basis</text>
+  </g>
+
+  <!-- step 2: replay on top of basis -->
+  <g class="anim ghostmove">
+    <rect class="box yours" x="20" y="120" width="200" height="36"/><text class="label" x="120" y="138">edit file again</text>
+  </g>
+  <g class="anim in1">
+    <rect class="box yours" x="260" y="170" width="200" height="36"/><text class="label" x="360" y="183">edit file again</text>
+    <text class="label small" x="360" y="197">copy: symlink, new hash</text>
+  </g>
+  <path class="anim ar1 arrow" d="M222,138 C244,138 236,188 256,188"/>
+
+  <!-- step 3: master follows basis -->
+  <g class="anim in2">
+    <rect class="box yours" x="500" y="170" width="200" height="36"/><text class="label" x="600" y="183">edit file again</text>
+    <text class="label small" x="600" y="197">same commit as basis</text>
+  </g>
+  <path class="anim ar2 arrow" d="M462,188 L496,188"/>
+
+  <!-- step 4: new adjusting commit on top -->
+  <g class="anim newadj">
+    <rect class="box adjust" x="20" y="120" width="200" height="36"/><text class="label" x="120" y="133">git-annex adjusted branch</text>
+    <text class="label small" x="120" y="147">new: your current tree</text>
+  </g>
+  <path class="anim ar3 arrow" d="M258,180 C236,180 246,138 222,138"/>
+
+  <!-- captions, numbered like the steps in the text -->
+  <text class="anim cap0 caption" x="360" y="350">1. Your commit, a pointer to the new object, is on the adjusted branch.</text>
+  <text class="anim cap1 caption" x="360" y="350">2. git-annex replays it on top of basis (file as symlink).</text>
+  <text class="anim cap2 caption" x="360" y="350">3. master is set to the same commit as basis.</text>
+  <text class="anim cap3 caption" x="360" y="350">4. The old adjusting commit is dropped; a new one goes on top.</text>
+  <text class="anim cap4 caption" x="360" y="350">After: all three agree again.</text>
+</svg>
