@@ -1,3 +1,6 @@
+{{- /* A collapsible block. Unlike Hugo's built-in details shortcode, it takes
+an id, so that a link can point to the block. Wrap Markdown content in
+{{% dlmd %}}, see dlmd.html. */ -}}
 <details{{ with .Get "id" }} id="{{ . }}"{{ end }}>
 <summary><strong>{{ .Get "summary" | markdownify }}</strong></summary>
 {{ .Inner }}

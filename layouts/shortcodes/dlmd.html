@@ -1,1 +1,6 @@
+{{- /* Renders its content as Markdown inside a dldetails block. dldetails uses
+the standard {{< >}} notation, which does not render its content as Markdown;
+wrapping the Markdown parts in {{% dlmd %}} (Markdown notation) does. Without
+the wrapper, raw Markdown shows up; using {{% dldetails %}} instead makes the
+whole block disappear, without a build error. */ -}}
 {{ .Inner }}
