@@ -39,8 +39,8 @@ Instead, git-annex keeps two copies of each annexed file: one in `.git/annex/obj
 Upon `datalad create`, git-annex automatically checks out an adjusted branch, `adjusted/master(unlocked)`. This is where the second copy lives. It is called **unlocked**[^fn:modes] because every annexed file in it is unlocked. So each annexed file is either dropped or on disk twice. 
 
 <!-- brick: 00-locked -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # create stays on master
 $ datalad create repo && cd repo
@@ -91,8 +91,8 @@ $ # save stores the new content as a new read-only object and puts a new symlink
 $ ls -l file.bin
 lrwxrwxrwx 118 file.bin -> .git/annex/objects/w2/Vg/MD5E-s12--f8a6….bin/MD5E-s12--f8a6….bin
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # create detects a crippled filesystem and checks out the adjusted branch by itself
 $ datalad create repo && cd repo
@@ -145,8 +145,8 @@ $ # still a regular file, now with the new content
 $ ls -l file.bin
 -rw-r--r-- 12 file.bin
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 ## master & adjusted/master(unlocked)
@@ -156,8 +156,8 @@ Does that mean the history is managed differently on the adjusted branch? Not re
 The adjusted branch, `adjusted/master(unlocked)`, is a branch like any other. It points to one specific commit, "git-annex adjusted branch", whose parent is the tip of `master`, so its history is exactly `master`'s plus that one commit. git-annex made that commit, not you, and its only change is what `--summary` reports: `mode change 120000 => 100644` for every annexed file in the tree. `master` is called the adjusted branch's **corresponding branch**.
 
 <!-- brick: 01-refs -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # HEAD is your last commit
 $ git log --oneline --decorate --summary -2
@@ -170,8 +170,8 @@ $ git branch
   git-annex
 * master
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # HEAD is the "git-annex adjusted branch" commit: it turns the symlink into a regular file; your last commit is below it
 $ git log --oneline --decorate --summary -3
@@ -187,22 +187,22 @@ $ git branch
   git-annex
   master
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 Why is the adjusted branch necessary? Let's understand how `master` behaves on a crippled filesystem. 
 
 <!-- brick: 02-two-shapes -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # already on master, the symlink is followed
 $ cat file.bin
 new content
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # leave the adjusted branch, switch to master
 $ git switch master
@@ -227,8 +227,8 @@ Switched to branch 'adjusted/master(unlocked)'
 $ cat file.bin
 new content
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 Notice that git still records the mode `120000` (symlink) on `master` on Windows, but we just said that symlinks don't work here. On `master` with `core.symlinks=false` (set by git-annex), git cannot create the symlink, so it writes a regular file whose content is the link target path. It is not a broken symlink, it is not a symlink at all. This is why you cannot work on `master` on Windows: annexed files there contain a path, not your data. git keeps recording mode `120000` deliberately, so the history stays exactly as on Linux. To decide whether such a file was modified, git compares its content, the path text, with the recorded link target. 
@@ -241,14 +241,14 @@ Notice that git still records the mode `120000` (symlink) on `master` on Windows
 | read by | the operating system | git-annex, whose hooks put the content on disk |
 | work tree gets | a symlink to the content; on Windows, a text file holding the path | a regular file with the content |
 
-{{< details summary="Under the hood: how does git-annex replace the pointer by its content?" id="the-clean-and-smudge-filter" >}}
-{{% md %}}
+{{< dldetails summary="Under the hood: how does git-annex replace the pointer by its content?" id="the-clean-and-smudge-filter" >}}
+{{% dlmd %}}
 It takes two git mechanisms: a filter that git runs on every file passing between the work tree and the repository, and hooks that git runs after a checkout or merge.
-{{% /md %}}
+{{% /dlmd %}}
 
 <!-- brick: 03-filter -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # the filter is set up here too ...
 $ git check-attr filter -- file.bin
@@ -277,8 +277,8 @@ $ git cat-file -p :file.bin
 $ cat file.bin
 new content
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # every path goes through the annex filter
 $ git check-attr filter -- file.bin
@@ -308,11 +308,11 @@ $ git cat-file -p :file.bin
 $ cat file.bin
 new content
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
-{{% md %}}
+{{% dlmd %}}
 - **clean** runs on `git add`: it moves the content into the annex and hands git the pointer.
 - **smudge** runs on checkout. git-annex's smudge filter does not write the content: it writes the pointer and notes the file, and the hook below fills in the content right after the checkout, if the content is present. (Large files would otherwise pass through git's memory.)
 
@@ -326,8 +326,8 @@ A driver without an assignment is never called.
 To check a repository, ask git (`git check-attr filter -- <path>` prints `annex` or `unspecified`) rather than reading `.git/config`.
 
 The same pieces exist on Linux, but on a normal branch files are locked and git stores symlinks, so the filter has nothing to do.
-{{% /md %}}
-{{< /details >}}
+{{% /dlmd %}}
+{{< /dldetails >}}
 
 ## How your work reaches `master`
 
@@ -350,8 +350,8 @@ A plain `git commit` works too, but with two caveats: it lands on the adjusted b
 git-annex only replays commits that come after an adjusting commit; that becomes important when you reset.
 
 <!-- brick: 04-save -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # only master: your commits
 $ git log --oneline --decorate --decorate-refs=refs/heads/ --decorate-refs=refs/basis/
@@ -359,8 +359,8 @@ $ git log --oneline --decorate --decorate-refs=refs/heads/ --decorate-refs=refs/
 26ca99a add file
 f949e5b [DATALAD] new dataset
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # master and basis on your last commit, the adjusted branch one adjusting commit above
 $ git log --oneline --decorate --decorate-refs=refs/heads/ --decorate-refs=refs/basis/
@@ -370,8 +370,8 @@ $ git log --oneline --decorate --decorate-refs=refs/heads/ --decorate-refs=refs/
 07b40fc [DATALAD] new dataset
 0cf32cf commit before entering adjusted branch
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 `push` runs the same local sync as `save`, then publishes only `master` and `git-annex`: the adjusted branch and `basis` never leave your machine, and a collaborator on Linux sees an ordinary dataset. `update` does more. On Linux, `datalad update --how=merge` is a plain `git merge` of `origin/master`. On Windows, it runs `git annex sync --pull`, in three steps:
@@ -396,8 +396,8 @@ On a normal branch, going back is a single `git reset`. On the adjusted branch, 
 Say you save some data, then accidentally overwrite it with junk, and you want the junk commit gone:
 
 <!-- brick: 05-reset-view -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ echo "data" > data.bin
 $ datalad save -m "add data"
@@ -437,8 +437,8 @@ $ git log --oneline --decorate --decorate-refs=refs/heads/ --decorate-refs=refs/
 26ca99a add file
 f949e5b [DATALAD] new dataset
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ echo "data" > data.bin
 $ datalad save -m "add data"
@@ -477,8 +477,8 @@ cf4c030 (adjusted/master(unlocked)) add data
 95790da edit file
 500fb52 add file
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 The first reset removed git-annex's adjusting commit, and with it the unlocked copies in your work tree.
@@ -488,8 +488,8 @@ Meanwhile neither `basis` nor `master` has moved: both still point at the junk c
 So you give up on getting the content back to the work tree and keep working:
 
 <!-- brick: 09-reset-below-basis -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # data is back, keep working
 $ echo "precious" > precious.bin
@@ -515,8 +515,8 @@ data.bin
 file.bin
 precious.bin
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # keep working
 $ echo "precious" > precious.bin
@@ -550,8 +550,8 @@ data.bin
 file.bin
 precious.bin
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 `datalad save` reports `ok`, but "add precious data" is nowhere.
@@ -560,8 +560,8 @@ git-annex only carries over commits made on top of an adjusting commit; the firs
 Meanwhile a collaborator pushes a commit to the sibling, and you `update` as usual:
 
 <!-- brick: 13-update-loss -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ datalad update --how=merge -s sibling
 [INFO] Fetching updates for Dataset(/tmp/…/repo) 
@@ -593,8 +593,8 @@ $ # data, as after the reset
 $ cat data.bin
 data
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ datalad update --how=merge -s sibling
 [INFO] Fetching updates for Dataset("C:\…\repo") 
@@ -624,8 +624,8 @@ $ # and the junk is back: master never dropped it
 $ cat data.bin
 junk
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 `precious.bin` is gone, and the junk is back. That's because `update` builds the adjusted branch afresh from `basis`, which has never seen `precious.bin` or the reset on the junk. And that's why the adjusted branch is considered _disposable_.
@@ -635,8 +635,8 @@ The rule: **never move the adjusted branch backwards.**
 Even discarding an *unsaved* edit has a catch:
 
 <!-- brick: 06-reset-pointer -->
-{{< cols >}}
-{{% col title="Linux" %}}
+{{< dlcols >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ echo "content" > notes.bin
 $ datalad save -m "add notes"
@@ -668,8 +668,8 @@ $ git checkout -- .
 $ cat notes.bin
 content
 ```
-{{% /col %}}
-{{% col title="Windows" %}}
+{{% /dlcol %}}
+{{% dlcol title="Windows" %}}
 ```console
 $ echo "content" > notes.bin
 $ datalad save -m "add notes"
@@ -699,8 +699,8 @@ $ # the content is back
 $ cat notes.bin
 content
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 The content is still in the annex, but the work tree holds the pointer.
@@ -718,8 +718,8 @@ If you have followed the tale of the adjusted branch so far, you probably alread
 3. rebuild the adjusted branch: `git annex adjust --unlock --force`
 
 <!-- brick: 10-reset-corresponding -->
-{{< cols single="true" >}}
-{{% col title="Windows" %}}
+{{< dlcols single="true" >}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # leave the adjusted branch
 $ git checkout master
@@ -755,8 +755,8 @@ $ # but junk is gone!
 $ cat data.bin
 data
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 DataLad does these steps in `datalad update --how=reset`, to reset to the sibling's state; it works on adjusted branches since DataLad 1.6.5.
@@ -796,8 +796,8 @@ Many tests in DataLad's test suite are skipped on Windows. Not because there is 
 **Strategy 3: know what can be simulated where.** A crippled filesystem can be simulated on Linux by setting `annex.crippledfilesystem=true` before the dataset is created; git-annex then takes its Windows code path:
 
 <!-- brick: 14-simulate -->
-{{< cols single="true" >}}
-{{% col title="Linux" %}}
+{{< dlcols single="true" >}}
+{{% dlcol title="Linux" %}}
 ```console
 $ # pretend the filesystem is crippled, before the dataset exists
 $ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=annex.crippledfilesystem GIT_CONFIG_VALUE_0=true
@@ -843,8 +843,8 @@ Aborting
 failed
 adjust: 1 failed
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 Almost everything in this post reproduces in this simulation: the adjusting commit, `basis`, path text on `master`, the pointer after a reset and the swallowed `save`.
@@ -864,8 +864,8 @@ Skip and expected failure are different tools for the two gaps above: the normal
 Say you switched to `master` by accident, saved a file there, switched back to the adjusted branch, saved another file, and pushed. The simulation cannot play this one through: on Linux, switching back already fails. Here is what you did on Windows:
 
 <!-- brick: 15-puzzle -->
-{{< cols single="true" >}}
-{{% col title="Windows" %}}
+{{< dlcols single="true" >}}
+{{% dlcol title="Windows" %}}
 ```console
 $ cd .. && datalad create puzzle && cd puzzle
 $ git init -q --bare ../puzzle-sibling.git
@@ -884,8 +884,8 @@ $ echo "second" > saved-on-adjusted.bin
 $ datalad save -m "save on the adjusted branch"
 $ datalad push --to sibling
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 1. Which of the two files, `saved-on-master.bin` and `saved-on-adjusted.bin`, are in your work tree, on the adjusted branch, on `master`, and on the sibling?
@@ -893,8 +893,8 @@ $ datalad push --to sibling
 Then your collaborator adds a file and pushes it, and you `update`:
 
 <!-- brick: 16-puzzle-update -->
-{{< cols single="true" >}}
-{{% col title="Windows" %}}
+{{< dlcols single="true" >}}
+{{% dlcol title="Windows" %}}
 ```console
 $ # your collaborator adds a file and pushes it
 $ datalad -C ../collaborator update --how=merge
@@ -905,8 +905,8 @@ $ datalad -C ../collaborator push --to origin
 $ # you update
 $ datalad update --how=merge -s sibling
 ```
-{{% /col %}}
-{{< /cols >}}
+{{% /dlcol %}}
+{{< /dlcols >}}
 <!-- /brick -->
 
 2. Which files are where now?
