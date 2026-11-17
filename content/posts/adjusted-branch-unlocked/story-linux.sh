@@ -5,6 +5,7 @@
 # It works in a fresh temporary directory and leaves it behind for you to inspect.
 set -eu
 cd "$(mktemp -d)"
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=init.defaultBranch GIT_CONFIG_VALUE_0=master  # setup: start new repositories on master, as in the post
 
 
 # --- 00-locked
@@ -12,18 +13,20 @@ cd "$(mktemp -d)"
 datalad create repo && cd repo
 echo "content" > file.bin
 datalad save -m "add file"
-# a symlink into the annex store, where the content is read-only
+# a symlink to the read-only content
 ls -l file.bin
 # git records a symlink (mode 120000)
 git ls-tree HEAD file.bin
-# unlock replaces the symlink with a writable copy
+# reading follows the symlink to the content
+cat file.bin
+# unlock: symlink -> writable copy
 datalad unlock file.bin
 ls -l file.bin
-# the symlink -> file switch is staged as a typechange
+# staged as a typechange
 git status
 echo "new content" > file.bin
 datalad save -m "edit file"
-# save stores the new content as a new read-only object and puts a new symlink in place
+# save: new read-only object, new symlink
 ls -l file.bin
 
 # --- 01-refs
@@ -42,7 +45,8 @@ git check-attr filter -- file.bin
 cat .git/info/attributes
 git config --get-regexp '^filter\.annex'
 ls .git/hooks | grep -v sample
-# ... but git stores a symlink, so the filter has nothing to do
+# ... but git stores a symlink:
+# the filter has nothing to do
 git cat-file -p :file.bin
 cat file.bin
 
@@ -82,7 +86,7 @@ datalad -C ../theirs save -m "add theirs"  # setup
 datalad -C ../theirs push --to origin  # setup
 datalad update --how=merge -s sibling
 git log --oneline --decorate --decorate-refs=refs/heads/ --decorate-refs=refs/basis/ -4 HEAD master
-# precious.bin is still there, next to theirs.bin
+# precious.bin is still there
 ls
 # data, as after the reset
 cat data.bin
@@ -103,17 +107,19 @@ cat notes.bin
 
 
 # --- 14-simulate
-# pretend the filesystem is crippled, before the dataset exists
-export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=annex.crippledfilesystem GIT_CONFIG_VALUE_0=true
+# an adjusted branch with path text on master, as on Windows
 cd .. && datalad create sim && cd sim
-echo "1" > one.bin
-datalad save -m "add one"
-echo "2" > two.bin
-datalad save -m "add two"
-# the correct reset from above ...
+git config core.symlinks false
+git annex adjust --unlock
+# write without unlocking
+echo "kept" > kept.bin
+datalad save -m "add kept"
+echo "discarded" > discarded.bin
+datalad save -m "add discarded"
+# the correct reset from above, discarding the last commit ...
 git checkout master
 git reset --hard HEAD~1
 set +e  # setup
-# ... fails in the simulation, while it works on Windows
+# ... fails on Linux, while it works on Windows
 git annex adjust --unlock --force
 set -e  # setup
