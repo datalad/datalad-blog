@@ -84,7 +84,7 @@
   <text class="head" x="120" y="30">adjusted/master(unlocked)</text>
   <text class="head" x="360" y="30">basis</text>
   <text class="head" x="600" y="30">master</text>
-  <text class="legend" x="600" y="46">dashed: only if master moved on its own</text>
+  <text class="legend" x="592" y="46">dashed: only if master moved on its own</text>
   <line class="col" x1="240" y1="18" x2="240" y2="330"/>
   <line class="col" x1="480" y1="18" x2="480" y2="330"/>
 
