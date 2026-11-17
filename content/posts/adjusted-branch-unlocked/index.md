@@ -910,7 +910,7 @@ $ datalad push --to sibling
 {{< /dlcols >}}
 <!-- /brick -->
 
-1. Which of the two files, `saved-on-master.bin` and `saved-on-adjusted.bin`, are in your work tree, on the adjusted branch, on `master`, and on the sibling?
+1. Which of the two files, `saved-on-master.bin` and `saved-on-adjusted.bin`, are in your work tree (with the adjusted branch checked out), on the adjusted branch, on `master`, and on the sibling? And for which of them does the sibling have the content?
 
 Then your collaborator adds a file and pushes it, and you `update`:
 
@@ -933,6 +933,14 @@ $ datalad update --how=merge -s sibling
 
 2. Which files are where now?
 3. And after a second `datalad push`?
+
+{{< dldetails summary="Answers" >}}
+{{% dlmd %}}
+1. Work tree and adjusted branch: only `saved-on-adjusted.bin`. `master`: only `saved-on-master.bin`. The sibling records only `saved-on-master.bin`, but has the content only of `saved-on-adjusted.bin`.
+2. Work tree, adjusted branch and `master`: all three files. The sibling records `saved-on-master.bin` and `saved-on-sibling.bin`, and has the content of `saved-on-adjusted.bin` and `saved-on-sibling.bin`.
+3. All three files are everywhere, and the sibling has the content of all three.
+{{% /dlmd %}}
+{{< /dldetails >}}
 
 And the open question this guide leaves you with: how could the tests for `save`, `update` and `push` be improved to catch this? Consider contributing a pull request to [DataLad](https://github.com/datalad/datalad), and don't forget to tag me [@just-meng](https://github.com/just-meng) ;)
 
