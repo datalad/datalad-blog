@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12">
+  <title>What datalad update does on an adjusted branch, in three steps</title>
+  <style>
+    .card { fill: #f6f8fa; stroke: #d0d7de; }
+    .head { font-weight: bold; font-size: 13px; fill: #24292f; text-anchor: middle; }
+    .legend { font-size: 10.5px; fill: #8250df; text-anchor: middle; }
+    .col  { stroke: #d0d7de; stroke-dasharray: 4 4; }
+    .box  { stroke-width: 1.5; rx: 6; }
+    .yours  { fill: #ddf4ff; stroke: #54aeff; }
+    .theirs { fill: #dafbe1; stroke: #4ac26b; }
+    .adjust { fill: #fff8c5; stroke: #d4a72c; }
+    .plain  { fill: #ffffff; stroke: #8c959f; }
+    .optional { fill: #fbefff; stroke: #a475f9; stroke-dasharray: 5 4; }
+    .label  { fill: #24292f; text-anchor: middle; dominant-baseline: middle; }
+    .small  { font-size: 10.5px; fill: #57606a; }
+    .arrow  { stroke: #cf222e; stroke-width: 2; fill: none; marker-end: url(#tip); }
+    .cross  { stroke: #cf222e; stroke-width: 5; stroke-linecap: round; }
+    .caption { fill: #24292f; font-size: 13px; text-anchor: middle; }
+    .anim { animation-duration: 30s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+    /* timeline (30 s): 0-3 before | 3-7 step 1 (your commit onto basis; master stays) |
+       7-12 step 2 (master's own commit merged onto basis; master set to the result) |
+       12-17 step 3 (sibling's commit merged onto basis; master follows) |
+       17-24 rebuild (drop old adjusting commit, build afresh from basis) | 24-30 after */
+    @keyframes ghost1  { 0%, 10% { opacity: 0; transform: translate(0, 0) } 11% { opacity: 1; transform: translate(0, 0) }
+                         19.5% { opacity: 1; transform: translate(240px, 45px) } 21%, 100% { opacity: 0; transform: translate(240px, 45px) } }
+    @keyframes bYours  { 0%, 19.5% { opacity: 0 } 21.5%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar1     { 0%, 10.5% { opacity: 0 } 12%, 20% { opacity: 1 } 21.5%, 100% { opacity: 0 } }
+    @keyframes mOwn    { 0%, 33% { opacity: 1 } 36%, 97% { opacity: 0 } 100% { opacity: 1 } }
+    @keyframes ghost2  { 0%, 24% { opacity: 0; transform: translate(0, 0) } 25% { opacity: 1; transform: translate(0, 0) }
+                         32% { opacity: 1; transform: translate(-240px, -45px) } 33.5%, 100% { opacity: 0; transform: translate(-240px, -45px) } }
+    @keyframes bSaved  { 0%, 32% { opacity: 0 } 34%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar2     { 0%, 24% { opacity: 0 } 25.5%, 32.5% { opacity: 1 } 34%, 100% { opacity: 0 } }
+    @keyframes mSet    { 0%, 35% { opacity: 0 } 39%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar3     { 0%, 34% { opacity: 0 } 35.5%, 39% { opacity: 1 } 40.5%, 100% { opacity: 0 } }
+    @keyframes srcfade { 0%, 49% { opacity: 1 } 52%, 97% { opacity: 0.35 } 100% { opacity: 1 } }
+    @keyframes ghost3  { 0%, 40.5% { opacity: 0; transform: translate(0, 0) } 41.5% { opacity: 1; transform: translate(0, 0) }
+                         49% { opacity: 1; transform: translate(0, 95px) } 50.5%, 100% { opacity: 0; transform: translate(0, 95px) } }
+    @keyframes bTheirs { 0%, 49% { opacity: 0 } 51%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar4     { 0%, 40.5% { opacity: 0 } 42%, 49.5% { opacity: 1 } 51%, 100% { opacity: 0 } }
+    @keyframes mTheirs { 0%, 52% { opacity: 0 } 56%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar5     { 0%, 51% { opacity: 0 } 52.5%, 56% { opacity: 1 } 57.5%, 100% { opacity: 0 } }
+    @keyframes crossin { 0%, 57% { opacity: 0 } 60%, 62% { opacity: 1 } 66%, 100% { opacity: 0 } }
+    @keyframes oldout  { 0%, 62% { opacity: 1 } 66%, 97% { opacity: 0 } 100% { opacity: 1 } }
+    @keyframes aYours  { 0%, 66% { opacity: 0 } 68.5%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes aSaved  { 0%, 68% { opacity: 0 } 70.5%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes aTheirs { 0%, 70% { opacity: 0 } 72.5%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes newadj  { 0%, 72.5% { opacity: 0 } 76%, 97% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes ar6     { 0%, 72% { opacity: 0 } 73.5%, 80% { opacity: 1 } 81.5%, 100% { opacity: 0 } }
+    @keyframes cap0 { 0%, 9% { opacity: 1 } 10.5%, 100% { opacity: 0 } }
+    @keyframes cap1 { 0%, 9.5% { opacity: 0 } 11%, 22.5% { opacity: 1 } 24%, 100% { opacity: 0 } }
+    @keyframes cap2 { 0%, 23% { opacity: 0 } 24.5%, 39.5% { opacity: 1 } 41%, 100% { opacity: 0 } }
+    @keyframes cap3 { 0%, 40% { opacity: 0 } 41.5%, 56.5% { opacity: 1 } 58%, 100% { opacity: 0 } }
+    @keyframes cap4 { 0%, 57% { opacity: 0 } 58.5%, 80% { opacity: 1 } 81.5%, 100% { opacity: 0 } }
+    @keyframes cap5 { 0%, 81% { opacity: 0 } 82.5%, 97% { opacity: 1 } 99%, 100% { opacity: 0 } }
+
+    .ghost1 { animation-name: ghost1; }  .bYours { animation-name: bYours; }  .ar1 { animation-name: ar1; }
+    .mOwn { animation-name: mOwn; }  .ghost2 { animation-name: ghost2; }  .bSaved { animation-name: bSaved; }
+    .ar2 { animation-name: ar2; }  .mSet { animation-name: mSet; }  .ar3 { animation-name: ar3; }
+    .srcfade { animation-name: srcfade; }  .ghost3 { animation-name: ghost3; }  .bTheirs { animation-name: bTheirs; }
+    .ar4 { animation-name: ar4; }  .mTheirs { animation-name: mTheirs; }  .ar5 { animation-name: ar5; }
+    .crossin { animation-name: crossin; }  .oldout { animation-name: oldout; }
+    .aYours { animation-name: aYours; }  .aSaved { animation-name: aSaved; }  .aTheirs { animation-name: aTheirs; }
+    .newadj { animation-name: newadj; }  .ar6 { animation-name: ar6; }
+    .cap0 { animation-name: cap0; }  .cap1 { animation-name: cap1; }  .cap2 { animation-name: cap2; }
+    .cap3 { animation-name: cap3; }  .cap4 { animation-name: cap4; }  .cap5 { animation-name: cap5; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim { animation: none; }
+      .ghost1, .ghost2, .ghost3, .ar1, .ar2, .ar3, .ar4, .ar5, .ar6, .mOwn, .crossin, .oldout,
+      .cap0, .cap1, .cap2, .cap3, .cap4 { opacity: 0; }
+      .srcfade { opacity: 0.35; }
+    }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M2,2 L10,6 L2,10" fill="none" stroke="#cf222e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect class="card" x="0.5" y="0.5" width="719" height="419" rx="10"/>
+
+  <!-- columns -->
+  <text class="head" x="120" y="30">adjusted/master(unlocked)</text>
+  <text class="head" x="360" y="30">basis</text>
+  <text class="head" x="600" y="30">master</text>
+  <text class="legend" x="592" y="46">dashed: only if master moved on its own</text>
+  <line class="col" x1="240" y1="18" x2="240" y2="330"/>
+  <line class="col" x1="480" y1="18" x2="480" y2="330"/>
+
+  <!-- the sibling's new commit -->
+  <g class="anim srcfade">
+    <rect class="box theirs" x="260" y="56" width="200" height="36"/>
+    <text class="label" x="360" y="69">add theirs</text>
+    <text class="label small" x="360" y="83">fetched from the sibling</text>
+  </g>
+
+  <!-- shared history -->
+  <rect class="box plain" x="20" y="290" width="200" height="36"/><text class="label" x="120" y="308">edit file</text>
+  <rect class="box plain" x="260" y="290" width="200" height="36"/><text class="label" x="360" y="308">edit file</text>
+  <rect class="box plain" x="500" y="290" width="200" height="36"/><text class="label" x="600" y="308">edit file</text>
+
+  <!-- before, adjusted branch: old adjusting commit and your not-yet-synced commit -->
+  <g class="anim oldout">
+    <rect class="box adjust" x="20" y="245" width="200" height="36"/><text class="label" x="120" y="263">git-annex adjusted branch</text>
+    <rect class="box yours" x="20" y="200" width="200" height="36"/><text class="label" x="120" y="213">add yours</text>
+    <text class="label small" x="120" y="227">not synced yet</text>
+  </g>
+  <g class="anim crossin">
+    <line class="cross" x1="38" y1="248" x2="202" y2="278"/>
+    <line class="cross" x1="38" y1="278" x2="202" y2="248"/>
+  </g>
+
+  <!-- before, master: a commit of its own -->
+  <g class="anim mOwn">
+    <rect class="box optional" x="500" y="245" width="200" height="36"/><text class="label" x="600" y="258">saved on master</text>
+    <text class="label small" x="600" y="272">master moved on its own</text>
+  </g>
+
+  <!-- step 1: your commit replayed on top of basis; master does not follow -->
+  <g class="anim ghost1">
+    <rect class="box yours" x="20" y="200" width="200" height="36"/><text class="label" x="120" y="218">add yours</text>
+  </g>
+  <path class="anim ar1 arrow" d="M222,218 C246,218 236,263 256,263"/>
+  <g class="anim bYours">
+    <rect class="box yours" x="260" y="245" width="200" height="36"/><text class="label" x="360" y="263">add yours</text>
+  </g>
+
+  <!-- step 2: master's own commit merged on top of basis; master set to the result -->
+  <g class="anim ghost2">
+    <rect class="box optional" x="500" y="245" width="200" height="36"/><text class="label" x="600" y="263">saved on master</text>
+  </g>
+  <path class="anim ar2 arrow" d="M498,263 C470,263 486,218 464,218"/>
+  <g class="anim bSaved">
+    <rect class="box optional" x="260" y="200" width="200" height="36"/><text class="label" x="360" y="213">saved on master</text>
+    <text class="label small" x="360" y="227">merged</text>
+  </g>
+  <g class="anim mSet">
+    <rect class="box yours" x="500" y="245" width="200" height="36"/><text class="label" x="600" y="263">add yours</text>
+    <rect class="box optional" x="500" y="200" width="200" height="36"/><text class="label" x="600" y="218">saved on master</text>
+  </g>
+  <path class="anim ar3 arrow" d="M462,240 L496,240"/>
+
+  <!-- step 3: the sibling's commit merged on top of basis; master follows -->
+  <g class="anim ghost3">
+    <rect class="box theirs" x="260" y="60" width="200" height="36"/><text class="label" x="360" y="78">add theirs</text>
+  </g>
+  <path class="anim ar4 arrow" d="M360,94 L360,151"/>
+  <g class="anim bTheirs">
+    <rect class="box theirs" x="260" y="155" width="200" height="36"/><text class="label" x="360" y="168">add theirs</text>
+    <text class="label small" x="360" y="182">merged</text>
+  </g>
+  <g class="anim mTheirs">
+    <rect class="box theirs" x="500" y="155" width="200" height="36"/><text class="label" x="600" y="173">add theirs</text>
+  </g>
+  <path class="anim ar5 arrow" d="M462,173 L496,173"/>
+
+  <!-- the adjusted branch, built afresh from basis -->
+  <g class="anim aYours">
+    <rect class="box yours" x="20" y="245" width="200" height="36"/><text class="label" x="120" y="263">add yours</text>
+  </g>
+  <g class="anim aSaved">
+    <rect class="box optional" x="20" y="200" width="200" height="36"/><text class="label" x="120" y="218">saved on master</text>
+  </g>
+  <g class="anim aTheirs">
+    <rect class="box theirs" x="20" y="155" width="200" height="36"/><text class="label" x="120" y="173">add theirs</text>
+  </g>
+  <g class="anim newadj">
+    <rect class="box adjust" x="20" y="110" width="200" height="36"/><text class="label" x="120" y="123">git-annex adjusted branch</text>
+    <text class="label small" x="120" y="137">new: built from basis</text>
+  </g>
+  <path class="anim ar6 arrow" d="M258,165 C232,165 246,128 222,128"/>
+
+  <!-- captions -->
+  <text class="anim cap0 caption" x="360" y="368">Before: your commit is not synced yet, master has one of</text>
+  <text class="anim cap0 caption" x="360" y="388">its own, and the sibling has a new one.</text>
+  <text class="anim cap1 caption" x="360" y="368">1. Your commit is replayed on top of basis. master has</text>
+  <text class="anim cap1 caption" x="360" y="388">moved on its own, so it does not follow.</text>
+  <text class="anim cap2 caption" x="360" y="368">2. master's own commit is merged on top of basis,</text>
+  <text class="anim cap2 caption" x="360" y="388">and master is set to the result.</text>
+  <text class="anim cap3 caption" x="360" y="368">3. The sibling's commit is merged on top of basis,</text>
+  <text class="anim cap3 caption" x="360" y="388">and master follows.</text>
+  <text class="anim cap4 caption" x="360" y="368">The old adjusting commit is dropped;</text>
+  <text class="anim cap4 caption" x="360" y="388">a new one is built afresh from basis.</text>
+  <text class="anim cap5 caption" x="360" y="368">After: all three agree, with every commit in them.</text>
+</svg>
