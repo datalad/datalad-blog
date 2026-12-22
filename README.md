@@ -65,3 +65,18 @@ file, regardless of its size.
 If you have Hugo, use the [server](https://gohugo.io/commands/hugo_server/) to
 get to see what you are writing, while you write. This will need the subdataset
 with the theme, installed. Get it via `datalad get --recursive .`.
+
+
+## Licensing
+
+Unless stated otherwise, the content of this repository (articles, images,
+and site configuration) is licensed under
+[CC-BY-4.0](LICENSES/CC-BY-4.0.txt), with copyright held by the respective
+post authors and contributors. By contributing an article you agree to
+publish it under that license.
+
+This repository follows the [REUSE specification](https://reuse.software/):
+license texts are in `LICENSES/`, and `REUSE.toml` declares what applies to
+which files (e.g., the vendored `static/js/mermaid.min.js` is MIT). No
+per-file headers are needed for new files. Verify with `reuse lint` (e.g.,
+`uvx --from reuse reuse lint`).

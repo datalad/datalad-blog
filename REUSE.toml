@@ -1,0 +1,15 @@
+version = 1
+
+# Everything in this repository, unless stated otherwise below or in a file
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024-2026 The respective post authors and DataLad blog contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Vendored copy of https://github.com/mermaid-js/mermaid (see static/js/vendor-mermaid.sh)
+[[annotations]]
+path = "static/js/mermaid.min.js"
+precedence = "override"
+SPDX-FileCopyrightText = "2014-2026 Knut Sveidqvist and mermaid contributors"
+SPDX-License-Identifier = "MIT"
